@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catatan Pengeluaran</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f6b5c">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Catatan Pengeluaran</h1>
+
+  <section class="totals">
+    <div class="total"><small>Hari ini</small><strong id="totalHari">Rp0</strong></div>
+    <div class="total"><small>Bulan ini</small><strong id="totalBulan">Rp0</strong></div>
+  </section>
+
+  <form id="form">
+    <label>Nama pengeluaran
+      <input id="nama" required placeholder="Contoh: makan siang">
+    </label>
+    <label>Jumlah (Rp)
+      <input id="jumlah" type="number" min="1" inputmode="numeric" required>
+    </label>
+    <label>Kategori
+      <select id="kategori">
+        <option>Makan</option>
+        <option>Transportasi</option>
+        <option>Belanja</option>
+        <option>Tagihan</option>
+        <option>Lainnya</option>
+      </select>
+    </label>
+    <label>Tanggal
+      <input id="tanggal" type="date" required>
+    </label>
+    <button class="simpan" type="submit">Simpan pengeluaran</button>
+  </form>
+
+  <ul id="daftar"></ul>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
+

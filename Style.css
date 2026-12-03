@@ -1,0 +1,67 @@
+:root {
+  --bg: #f2f4ef;
+  --ink: #1d2a24;
+  --muted: #66736c;
+  --accent: #0f6b5c;
+  --danger: #b3372e;
+  --card: #ffffff;
+  --line: #dde3dc;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+main { max-width: 480px; margin: 0 auto; padding: 20px 16px 40px; }
+h1 { font-size: 1.4rem; margin: 0 0 16px; }
+
+/* Ringkasan total */
+.totals { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+.total { background: var(--accent); color: #fff; border-radius: 12px; padding: 14px; }
+.total small { display: block; opacity: 0.85; }
+.total strong { font-size: 1.15rem; }
+
+/* Form */
+form {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+  display: grid;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+label { display: grid; gap: 4px; font-size: 0.9rem; color: var(--muted); }
+input, select, button {
+  font: inherit;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+button.simpan { background: var(--accent); color: #fff; border: 0; font-weight: 600; }
+
+/* Daftar */
+ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+li {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+li small { display: block; color: var(--muted); }
+li .kanan { display: flex; align-items: center; gap: 6px; }
+li.kosong { background: none; border: 0; color: var(--muted); justify-content: center; }
+button.hapus { background: none; color: var(--danger); border: 0; padding: 4px 8px; }
+
+/* Sorotan saat elemen dipilih lewat keyboard */
+input:focus-visible, select:focus-visible, button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
