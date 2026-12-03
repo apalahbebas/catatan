@@ -65,3 +65,8 @@ input:focus-visible, select:focus-visible, button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+/* Judul riwayat dan tombol unduh */
+.bar-daftar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+h2 { font-size: 1.1rem; margin: 0; }
+button.unduh { background: var(--card); color: var(--accent); border: 1px solid var(--accent); font-weight: 600; }

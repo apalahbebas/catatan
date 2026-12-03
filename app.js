@@ -90,6 +90,15 @@ $('form').addEventListener('submit', e => {
   tampilkan();
 });
 
+// Unduh semua data sebagai file Excel
+$('unduh').addEventListener('click', () => {
+  if (data.length === 0) {
+    alert('Belum ada data untuk diunduh.');
+    return;
+  }
+  unduhExcel(data, 'pengeluaran-' + hariIni() + '.xlsx');
+});
+
 // Mulai
 $('tanggal').value = hariIni();
 tampilkan();

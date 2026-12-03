@@ -1,5 +1,5 @@
-const CACHE = 'pengeluaran-v1';
-const ASET = ['./', 'index.html', 'style.css', 'app.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'pengeluaran-v2';
+const ASET = ['./', 'index.html', 'style.css', 'app.js', 'export.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 // Saat pertama dipasang: simpan semua file utama
 self.addEventListener('install', e => {
