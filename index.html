@@ -24,13 +24,13 @@
     <summary>Atur batas dan target bulanan</summary>
     <form id="formBatas">
       <label>Batas pengeluaran pokok (Rp)
-        <input id="batas-pokok" type="number" min="0" inputmode="numeric">
+        <input id="batas-pokok" type="text" inputmode="numeric" autocomplete="off">
       </label>
       <label>Target dana darurat per bulan (Rp)
-        <input id="batas-darurat" type="number" min="0" inputmode="numeric">
+        <input id="batas-darurat" type="text" inputmode="numeric" autocomplete="off">
       </label>
       <label>Target tabungan per bulan (Rp)
-        <input id="batas-tabungan" type="number" min="0" inputmode="numeric">
+        <input id="batas-tabungan" type="text" inputmode="numeric" autocomplete="off">
       </label>
       <button class="simpan" type="submit">Simpan</button>
     </form>
@@ -41,7 +41,7 @@
       <input id="nama" required placeholder="Contoh: makan siang">
     </label>
     <label>Jumlah (Rp)
-      <input id="jumlah" type="number" min="1" inputmode="numeric" required>
+      <input id="jumlah" type="text" inputmode="numeric" autocomplete="off" placeholder="Contoh: 25.000" required>
     </label>
     <label>Kelompok
       <select id="kelompok">
@@ -79,3 +79,4 @@
 <script src="app.js"></script>
 </body>
 </html>
+
