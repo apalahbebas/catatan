@@ -132,7 +132,7 @@ function buatXlsx(daftar) {
 
   const baris = [];
   baris.push('<row r="1">' +
-    ['Tanggal', 'Nama', 'Kategori', 'Jumlah (Rp)'].map((h, i) => teks('ABCD'[i] + '1', h, 1)).join('') +
+    ['Tanggal', 'Nama', 'Kelompok', 'Kategori', 'Catatan', 'Jumlah (Rp)'].map((h, i) => teks('ABCDEF'[i] + '1', h, 1)).join('') +
     '</row>');
 
   urut.forEach((p, i) => {
@@ -140,8 +140,10 @@ function buatXlsx(daftar) {
     baris.push(`<row r="${r}">` +
       angka('A' + r, serialTanggal(p.tanggal), 3) +
       teks('B' + r, p.nama, 0) +
-      teks('C' + r, p.kategori, 0) +
-      angka('D' + r, p.jumlah, 2) +
+      teks('C' + r, p.kelompok || '', 0) +
+      teks('D' + r, p.kategori, 0) +
+      teks('E' + r, p.catatan || '', 0) +
+      angka('F' + r, p.jumlah, 2) +
       '</row>');
   });
 
@@ -149,8 +151,8 @@ function buatXlsx(daftar) {
   const rTotal = terakhir + 1;
   const total = urut.reduce((t, p) => t + p.jumlah, 0);
   baris.push(`<row r="${rTotal}">` +
-    teks('C' + rTotal, 'Total', 4) +
-    `<c r="D${rTotal}" s="5"><f>SUM(D2:D${terakhir})</f><v>${total}</v></c>` +
+    teks('E' + rTotal, 'Total', 4) +
+    `<c r="F${rTotal}" s="5"><f>SUM(F2:F${terakhir})</f><v>${total}</v></c>` +
     '</row>');
 
   const sheet = XML + `<worksheet xmlns="${NS}">
@@ -158,8 +160,10 @@ function buatXlsx(daftar) {
 <cols>
 <col min="1" max="1" width="13" customWidth="1"/>
 <col min="2" max="2" width="30" customWidth="1"/>
-<col min="3" max="3" width="16" customWidth="1"/>
+<col min="3" max="3" width="20" customWidth="1"/>
 <col min="4" max="4" width="16" customWidth="1"/>
+<col min="5" max="5" width="30" customWidth="1"/>
+<col min="6" max="6" width="16" customWidth="1"/>
 </cols>
 <sheetData>${baris.join('')}</sheetData>
 </worksheet>`;
