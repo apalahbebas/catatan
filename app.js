@@ -1,5 +1,5 @@
 const KEY = 'pengeluaran';
-/** @typedef {{id: number, nama: string, jumlah: number, kategori: string, tanggal: string, kelompok: string, catatan: string}} Pengeluaran */
+/** @typedef {{id: number, nama: string, jumlah: number, kategori: string, tanggal: string, kelompok: string, catatan: string, jenis: string}} Pengeluaran */
 
 /** @param {string} id */
 const $ = id => document.getElementById(id);
@@ -20,7 +20,8 @@ let batas = JSON.parse(localStorage.getItem('batas')) || {};
 
 // Data lama belum punya kelompok dan catatan
 data.forEach(d => {
-  d.kelompok = d.kelompok || 'pokok';
+  d.jenis = d.jenis || 'keluar';
+  d.kelompok = d.kelompok || (d.jenis === 'masuk' ? '' : 'pokok');
   d.catatan = d.catatan || '';
 });
 
@@ -28,7 +29,7 @@ data.forEach(d => {
 const namaKelompok = id => (KELOMPOK.find(k => k.id === id) || KELOMPOK[0]).nama;
 
 /** @param {number} n */
-const rupiah = n => 'Rp' + n.toLocaleString('id-ID');
+const rupiah = n => (n < 0 ? '-' : '') + 'Rp' + Math.abs(n).toLocaleString('id-ID');
 
 // Ambil angka murni dari teks berformat, mis. "1.500.000" jadi 1500000
 /** @param {string} teks */
@@ -58,8 +59,13 @@ function tampilkan() {
   // Total
   const hari = hariIni();
   const bulan = hari.slice(0, 7); // YYYY-MM
-  $('totalHari').textContent = rupiah(hitung(d => d.tanggal === hari));
-  $('totalBulan').textContent = rupiah(hitung(d => d.tanggal.startsWith(bulan)));
+  const pengeluaran = hitung(d => d.jenis !== 'masuk' && d.tanggal.startsWith(bulan));
+  const pendapatan = hitung(d => d.jenis === 'masuk' && d.tanggal.startsWith(bulan));
+  $('totalHari').textContent = rupiah(hitung(d => d.jenis !== 'masuk' && d.tanggal === hari));
+  $('totalBulan').textContent = rupiah(pengeluaran);
+  $('totalMasuk').textContent = rupiah(pendapatan);
+  $('totalSaldo').textContent = rupiah(pendapatan - pengeluaran);
+  $('totalSaldo').parentElement.classList.toggle('minus', pendapatan < pengeluaran);
   tampilkanBatas(bulan);
 
   // Daftar, yang terbaru di atas
@@ -69,7 +75,7 @@ function tampilkan() {
   if (data.length === 0) {
     const kosong = document.createElement('li');
     kosong.className = 'kosong';
-    kosong.textContent = 'Belum ada pengeluaran. Tambahkan yang pertama di atas.';
+    kosong.textContent = 'Belum ada catatan. Tambahkan yang pertama di atas.';
     daftar.append(kosong);
     return;
   }
@@ -83,7 +89,7 @@ function tampilkan() {
       const nama = document.createElement('span');
       nama.textContent = item.nama;
       const ket = document.createElement('small');
-      ket.textContent = namaKelompok(item.kelompok) + ' • ' + item.kategori + ' • ' + item.tanggal;
+      ket.textContent = (item.jenis === 'masuk' ? 'Pendapatan' : namaKelompok(item.kelompok)) + ' • ' + item.kategori + ' • ' + item.tanggal;
       info.append(nama, ket);
       if (item.catatan) {
         const cat = document.createElement('small');
@@ -95,7 +101,8 @@ function tampilkan() {
       const kanan = document.createElement('div');
       kanan.className = 'kanan';
       const jumlah = document.createElement('strong');
-      jumlah.textContent = rupiah(item.jumlah);
+      jumlah.textContent = (item.jenis === 'masuk' ? '+' : '') + rupiah(item.jumlah);
+      if (item.jenis === 'masuk') jumlah.className = 'plus';
       const tombol = document.createElement('button');
       tombol.className = 'hapus';
       tombol.textContent = 'Hapus';
@@ -117,6 +124,7 @@ function hapus(id) {
 $('form').addEventListener('submit', e => {
   e.preventDefault();
   const jumlah = angkaSaja($('jumlah').value);
+  const jenis = jenisDipilih();
   if (jumlah < 1) {
     alert('Jumlah harus lebih dari 0.');
     return;
@@ -126,12 +134,14 @@ $('form').addEventListener('submit', e => {
     nama: $('nama').value.trim(),
     jumlah,
     kategori: $('kategori').value,
-    kelompok: $('kelompok').value,
+    jenis,
+    kelompok: jenis === 'masuk' ? '' : $('kelompok').value,
     catatan: $('catatan').value.trim(),
     tanggal: $('tanggal').value
   });
   simpan();
   $('form').reset();
+  aturForm();
   $('tanggal').value = hariIni();
   tampilkan();
 });
@@ -202,16 +212,38 @@ $('formBatas').addEventListener('submit', e => {
   tampilkan();
 });
 
+// Pilihan kategori untuk tiap jenis catatan
+const KATEGORI = {
+  keluar: ['Makan', 'Transportasi', 'Belanja', 'Tagihan', 'Cicilan', 'Lainnya'],
+  masuk: ['Gaji', 'Bonus', 'Usaha', 'Lainnya']
+};
+
+const jenisDipilih = () => document.querySelector('input[name="jenis"]:checked').value;
+
+// Sesuaikan isi form dengan jenis yang dipilih (pengeluaran atau pendapatan)
+function aturForm() {
+  const masuk = jenisDipilih() === 'masuk';
+  $('labelKelompok').hidden = masuk;
+  $('labelNama').textContent = masuk ? 'Sumber pendapatan' : 'Nama pengeluaran';
+  $('nama').placeholder = masuk ? 'Contoh: gaji bulan ini' : 'Contoh: makan siang';
+  const kategori = $('kategori');
+  kategori.textContent = '';
+  KATEGORI[masuk ? 'masuk' : 'keluar'].forEach(k => kategori.append(new Option(k, k)));
+}
+
+document.querySelectorAll('input[name="jenis"]').forEach(r => r.addEventListener('change', aturForm));
+
 // Unduh semua data sebagai file Excel
 $('unduh').addEventListener('click', () => {
   if (data.length === 0) {
     alert('Belum ada data untuk diunduh.');
     return;
   }
-  unduhExcel(data.map(d => ({ ...d, kelompok: namaKelompok(d.kelompok) })), 'pengeluaran-' + hariIni() + '.xlsx');
+  unduhExcel(data.map(d => ({ ...d, kelompok: d.kelompok ? namaKelompok(d.kelompok) : '' })), 'pengeluaran-' + hariIni() + '.xlsx');
 });
 
 // Mulai
+aturForm();
 $('tanggal').value = hariIni();
 tampilkan();
 
