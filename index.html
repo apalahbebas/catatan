@@ -18,12 +18,37 @@
     <div class="total"><small>Bulan ini</small><strong id="totalBulan">Rp0</strong></div>
   </section>
 
+  <section id="ringkasan" class="ringkasan"></section>
+
+  <details class="atur" id="atur">
+    <summary>Atur batas dan target bulanan</summary>
+    <form id="formBatas">
+      <label>Batas pengeluaran pokok (Rp)
+        <input id="batas-pokok" type="number" min="0" inputmode="numeric">
+      </label>
+      <label>Target dana darurat per bulan (Rp)
+        <input id="batas-darurat" type="number" min="0" inputmode="numeric">
+      </label>
+      <label>Target tabungan per bulan (Rp)
+        <input id="batas-tabungan" type="number" min="0" inputmode="numeric">
+      </label>
+      <button class="simpan" type="submit">Simpan</button>
+    </form>
+  </details>
+
   <form id="form">
     <label>Nama pengeluaran
       <input id="nama" required placeholder="Contoh: makan siang">
     </label>
     <label>Jumlah (Rp)
       <input id="jumlah" type="number" min="1" inputmode="numeric" required>
+    </label>
+    <label>Kelompok
+      <select id="kelompok">
+        <option value="pokok">Pengeluaran pokok</option>
+        <option value="darurat">Dana darurat</option>
+        <option value="tabungan">Tabungan</option>
+      </select>
     </label>
     <label>Kategori
       <select id="kategori">
@@ -36,6 +61,9 @@
     </label>
     <label>Tanggal
       <input id="tanggal" type="date" required>
+    </label>
+    <label>Catatan (opsional)
+      <input id="catatan" placeholder="Contoh: bayar listrik bulan ini">
     </label>
     <button class="simpan" type="submit">Simpan pengeluaran</button>
   </form>
