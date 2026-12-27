@@ -27,6 +27,9 @@
       <label>Batas pengeluaran pokok (Rp)
         <input id="batas-pokok" type="text" inputmode="numeric" autocomplete="off">
       </label>
+      <label>Target cicilan per bulan (Rp)
+        <input id="batas-cicilan" type="text" inputmode="numeric" autocomplete="off">
+      </label>
       <label>Target dana darurat per bulan (Rp)
         <input id="batas-darurat" type="text" inputmode="numeric" autocomplete="off">
       </label>
@@ -51,6 +54,7 @@
     <label id="labelKelompok">Kelompok
       <select id="kelompok">
         <option value="pokok">Pengeluaran pokok</option>
+        <option value="cicilan">Cicilan</option>
         <option value="darurat">Dana darurat</option>
         <option value="tabungan">Tabungan</option>
       </select>
@@ -68,7 +72,7 @@
     <label>Tanggal
       <input id="tanggal" type="date" required>
     </label>
-    <label>Catatan (opsional)
+    <label id="labelCatatan">Catatan (opsional)
       <input id="catatan" placeholder="Contoh: bayar listrik bulan ini">
     </label>
     <button class="simpan" type="submit">Simpan pengeluaran</button>
@@ -82,6 +86,6 @@
 </main>
 
 <script src="export.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
