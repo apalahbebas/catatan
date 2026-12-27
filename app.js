@@ -1,5 +1,5 @@
 const KEY = 'pengeluaran';
-/** @typedef {{id: number, nama: string, jumlah: number, kategori: string, tanggal: string}} Pengeluaran */
+/** @typedef {{id: number, nama: string, jumlah: number, kategori: string, tanggal: string, kelompok: string, catatan: string}} Pengeluaran */
 
 /** @param {string} id */
 const $ = id => document.getElementById(id);
@@ -7,6 +7,25 @@ const $ = id => document.getElementById(id);
 // Ambil data tersimpan; kalau belum ada, mulai dari daftar kosong
 /** @type {Pengeluaran[]} */
 let data = JSON.parse(localStorage.getItem(KEY)) || [];
+
+// Kelompok pengeluaran. 'batas' = jangan sampai lewat, 'target' = capai angka ini tiap bulan
+const KELOMPOK = [
+  { id: 'pokok', nama: 'Pengeluaran pokok', jenis: 'batas' },
+  { id: 'darurat', nama: 'Dana darurat', jenis: 'target' },
+  { id: 'tabungan', nama: 'Tabungan', jenis: 'target' }
+];
+
+/** @type {Object<string, number>} */
+let batas = JSON.parse(localStorage.getItem('batas')) || {};
+
+// Data lama belum punya kelompok dan catatan
+data.forEach(d => {
+  d.kelompok = d.kelompok || 'pokok';
+  d.catatan = d.catatan || '';
+});
+
+/** @param {string} id */
+const namaKelompok = id => (KELOMPOK.find(k => k.id === id) || KELOMPOK[0]).nama;
 
 /** @param {number} n */
 const rupiah = n => 'Rp' + n.toLocaleString('id-ID');
@@ -28,6 +47,7 @@ function tampilkan() {
   const bulan = hari.slice(0, 7); // YYYY-MM
   $('totalHari').textContent = rupiah(hitung(d => d.tanggal === hari));
   $('totalBulan').textContent = rupiah(hitung(d => d.tanggal.startsWith(bulan)));
+  tampilkanBatas(bulan);
 
   // Daftar, yang terbaru di atas
   const daftar = $('daftar');
@@ -50,8 +70,14 @@ function tampilkan() {
       const nama = document.createElement('span');
       nama.textContent = item.nama;
       const ket = document.createElement('small');
-      ket.textContent = item.kategori + ' • ' + item.tanggal;
+      ket.textContent = namaKelompok(item.kelompok) + ' • ' + item.kategori + ' • ' + item.tanggal;
       info.append(nama, ket);
+      if (item.catatan) {
+        const cat = document.createElement('small');
+        cat.className = 'catatan';
+        cat.textContent = item.catatan;
+        info.append(cat);
+      }
 
       const kanan = document.createElement('div');
       kanan.className = 'kanan';
@@ -82,11 +108,74 @@ $('form').addEventListener('submit', e => {
     nama: $('nama').value.trim(),
     jumlah: Number($('jumlah').value),
     kategori: $('kategori').value,
+    kelompok: $('kelompok').value,
+    catatan: $('catatan').value.trim(),
     tanggal: $('tanggal').value
   });
   simpan();
   $('form').reset();
   $('tanggal').value = hariIni();
+  tampilkan();
+});
+
+/** @param {string} bulan format YYYY-MM */
+function tampilkanBatas(bulan) {
+  const wadah = $('ringkasan');
+  wadah.textContent = '';
+
+  KELOMPOK.forEach(k => {
+    const terpakai = hitung(d => d.kelompok === k.id && d.tanggal.startsWith(bulan));
+    const nilai = batas[k.id] || 0;
+    const target = k.jenis === 'target';
+
+    const kotak = document.createElement('div');
+    kotak.className = 'kelompok';
+
+    const atas = document.createElement('div');
+    atas.className = 'kelompok-atas';
+    const judul = document.createElement('span');
+    judul.textContent = k.nama;
+    const jumlah = document.createElement('strong');
+    jumlah.textContent = rupiah(terpakai) + (nilai ? ' / ' + rupiah(nilai) : '');
+    atas.append(judul, jumlah);
+    kotak.append(atas);
+
+    const status = document.createElement('small');
+    if (nilai) {
+      const tercapai = terpakai >= nilai;
+      const lewat = terpakai > nilai;
+
+      const bar = document.createElement('div');
+      bar.className = 'bar';
+      const isi = document.createElement('div');
+      isi.className = 'isi';
+      if (target && tercapai) isi.classList.add('baik');
+      if (!target && lewat) isi.classList.add('buruk');
+      isi.style.width = Math.min(100, Math.round(terpakai / nilai * 100)) + '%';
+      bar.append(isi);
+      kotak.append(bar);
+
+      if (target) {
+        status.textContent = tercapai ? 'Target bulan ini tercapai' : 'Kurang ' + rupiah(nilai - terpakai) + ' lagi';
+      } else {
+        status.textContent = lewat ? 'Melebihi batas ' + rupiah(terpakai - nilai) : 'Sisa ' + rupiah(nilai - terpakai);
+      }
+    } else {
+      status.textContent = (target ? 'Target' : 'Batas') + ' bulanan belum diatur';
+    }
+    kotak.append(status);
+    wadah.append(kotak);
+  });
+}
+
+// Isi form batas dengan nilai tersimpan, dan simpan saat disubmit
+KELOMPOK.forEach(k => { $('batas-' + k.id).value = batas[k.id] || ''; });
+
+$('formBatas').addEventListener('submit', e => {
+  e.preventDefault();
+  KELOMPOK.forEach(k => { batas[k.id] = Number($('batas-' + k.id).value) || 0; });
+  localStorage.setItem('batas', JSON.stringify(batas));
+  $('atur').open = false;
   tampilkan();
 });
 
@@ -96,7 +185,7 @@ $('unduh').addEventListener('click', () => {
     alert('Belum ada data untuk diunduh.');
     return;
   }
-  unduhExcel(data, 'pengeluaran-' + hariIni() + '.xlsx');
+  unduhExcel(data.map(d => ({ ...d, kelompok: namaKelompok(d.kelompok) })), 'pengeluaran-' + hariIni() + '.xlsx');
 });
 
 // Mulai
