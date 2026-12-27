@@ -29,6 +29,19 @@ const namaKelompok = id => (KELOMPOK.find(k => k.id === id) || KELOMPOK[0]).nama
 
 /** @param {number} n */
 const rupiah = n => 'Rp' + n.toLocaleString('id-ID');
+
+// Ambil angka murni dari teks berformat, mis. "1.500.000" jadi 1500000
+/** @param {string} teks */
+const angkaSaja = teks => Number(teks.replace(/\D/g, '')) || 0;
+
+// Beri titik pemisah ribuan otomatis saat mengetik
+/** @param {HTMLElement} kolom */
+function pasangTitik(kolom) {
+  kolom.addEventListener('input', () => {
+    const digit = kolom.value.replace(/\D/g, '').slice(0, 12);
+    kolom.value = digit ? Number(digit).toLocaleString('id-ID') : '';
+  });
+}
 // Format 'sv-SE' menghasilkan YYYY-MM-DD sesuai zona waktu HP
 const hariIni = () => new Date().toLocaleDateString('sv-SE');
 
@@ -103,10 +116,15 @@ function hapus(id) {
 
 $('form').addEventListener('submit', e => {
   e.preventDefault();
+  const jumlah = angkaSaja($('jumlah').value);
+  if (jumlah < 1) {
+    alert('Jumlah harus lebih dari 0.');
+    return;
+  }
   data.push({
     id: Date.now(),
     nama: $('nama').value.trim(),
-    jumlah: Number($('jumlah').value),
+    jumlah,
     kategori: $('kategori').value,
     kelompok: $('kelompok').value,
     catatan: $('catatan').value.trim(),
@@ -169,11 +187,16 @@ function tampilkanBatas(bulan) {
 }
 
 // Isi form batas dengan nilai tersimpan, dan simpan saat disubmit
-KELOMPOK.forEach(k => { $('batas-' + k.id).value = batas[k.id] || ''; });
+KELOMPOK.forEach(k => {
+  const kolom = $('batas-' + k.id);
+  kolom.value = batas[k.id] ? batas[k.id].toLocaleString('id-ID') : '';
+  pasangTitik(kolom);
+});
+pasangTitik($('jumlah'));
 
 $('formBatas').addEventListener('submit', e => {
   e.preventDefault();
-  KELOMPOK.forEach(k => { batas[k.id] = Number($('batas-' + k.id).value) || 0; });
+  KELOMPOK.forEach(k => { batas[k.id] = angkaSaja($('batas-' + k.id).value); });
   localStorage.setItem('batas', JSON.stringify(batas));
   $('atur').open = false;
   tampilkan();
