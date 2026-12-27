@@ -11,6 +11,7 @@ let data = JSON.parse(localStorage.getItem(KEY)) || [];
 // Kelompok pengeluaran. 'batas' = jangan sampai lewat, 'target' = capai angka ini tiap bulan
 const KELOMPOK = [
   { id: 'pokok', nama: 'Pengeluaran pokok', jenis: 'batas' },
+  { id: 'cicilan', nama: 'Cicilan', jenis: 'target', lunas: 'Cicilan bulan ini sudah terbayar' },
   { id: 'darurat', nama: 'Dana darurat', jenis: 'target' },
   { id: 'tabungan', nama: 'Tabungan', jenis: 'target' }
 ];
@@ -136,7 +137,7 @@ $('form').addEventListener('submit', e => {
     kategori: $('kategori').value,
     jenis,
     kelompok: jenis === 'masuk' ? '' : $('kelompok').value,
-    catatan: $('catatan').value.trim(),
+    catatan: jenis === 'masuk' ? '' : $('catatan').value.trim(),
     tanggal: $('tanggal').value
   });
   simpan();
@@ -184,7 +185,7 @@ function tampilkanBatas(bulan) {
       kotak.append(bar);
 
       if (target) {
-        status.textContent = tercapai ? 'Target bulan ini tercapai' : 'Kurang ' + rupiah(nilai - terpakai) + ' lagi';
+        status.textContent = tercapai ? (k.lunas || 'Target bulan ini tercapai') : 'Kurang ' + rupiah(nilai - terpakai) + ' lagi';
       } else {
         status.textContent = lewat ? 'Melebihi batas ' + rupiah(terpakai - nilai) : 'Sisa ' + rupiah(nilai - terpakai);
       }
@@ -224,6 +225,8 @@ const jenisDipilih = () => document.querySelector('input[name="jenis"]:checked')
 function aturForm() {
   const masuk = jenisDipilih() === 'masuk';
   $('labelKelompok').hidden = masuk;
+  $('labelCatatan').hidden = masuk;
+  if (masuk) $('catatan').value = '';
   $('labelNama').textContent = masuk ? 'Sumber pendapatan' : 'Nama pengeluaran';
   $('nama').placeholder = masuk ? 'Contoh: gaji bulan ini' : 'Contoh: makan siang';
   const kategori = $('kategori');
