@@ -132,38 +132,48 @@ function buatXlsx(daftar) {
 
   const baris = [];
   baris.push('<row r="1">' +
-    ['Tanggal', 'Nama', 'Kelompok', 'Kategori', 'Catatan', 'Jumlah (Rp)'].map((h, i) => teks('ABCDEF'[i] + '1', h, 1)).join('') +
+    ['Tanggal', 'Jenis', 'Nama', 'Kelompok', 'Kategori', 'Catatan', 'Jumlah (Rp)']
+      .map((h, i) => teks('ABCDEFG'[i] + '1', h, 1)).join('') +
     '</row>');
 
   urut.forEach((p, i) => {
     const r = i + 2;
     baris.push(`<row r="${r}">` +
       angka('A' + r, serialTanggal(p.tanggal), 3) +
-      teks('B' + r, p.nama, 0) +
-      teks('C' + r, p.kelompok || '', 0) +
-      teks('D' + r, p.kategori, 0) +
-      teks('E' + r, p.catatan || '', 0) +
-      angka('F' + r, p.jumlah, 2) +
+      teks('B' + r, p.jenis === 'masuk' ? 'Pendapatan' : 'Pengeluaran', 0) +
+      teks('C' + r, p.nama, 0) +
+      teks('D' + r, p.kelompok || '', 0) +
+      teks('E' + r, p.kategori, 0) +
+      teks('F' + r, p.catatan || '', 0) +
+      angka('G' + r, p.jumlah, 2) +
       '</row>');
   });
 
   const terakhir = urut.length + 1;
-  const rTotal = terakhir + 1;
-  const total = urut.reduce((t, p) => t + p.jumlah, 0);
-  baris.push(`<row r="${rTotal}">` +
-    teks('E' + rTotal, 'Total', 4) +
-    `<c r="F${rTotal}" s="5"><f>SUM(F2:F${terakhir})</f><v>${total}</v></c>` +
-    '</row>');
+  const masuk = urut.filter(p => p.jenis === 'masuk').reduce((t, p) => t + p.jumlah, 0);
+  const keluar = urut.filter(p => p.jenis !== 'masuk').reduce((t, p) => t + p.jumlah, 0);
+  const rMasuk = terakhir + 2;
+  const rKeluar = rMasuk + 1;
+  const rSisa = rKeluar + 1;
+  const rumus = (jenis) => `SUMIF(B2:B${terakhir},"${jenis}",G2:G${terakhir})`;
+
+  baris.push(`<row r="${rMasuk}">` + teks('F' + rMasuk, 'Total pendapatan', 4) +
+    `<c r="G${rMasuk}" s="5"><f>${rumus('Pendapatan')}</f><v>${masuk}</v></c></row>`);
+  baris.push(`<row r="${rKeluar}">` + teks('F' + rKeluar, 'Total pengeluaran', 4) +
+    `<c r="G${rKeluar}" s="5"><f>${rumus('Pengeluaran')}</f><v>${keluar}</v></c></row>`);
+  baris.push(`<row r="${rSisa}">` + teks('F' + rSisa, 'Sisa', 4) +
+    `<c r="G${rSisa}" s="5"><f>G${rMasuk}-G${rKeluar}</f><v>${masuk - keluar}</v></c></row>`);
 
   const sheet = XML + `<worksheet xmlns="${NS}">
 <sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>
 <cols>
 <col min="1" max="1" width="13" customWidth="1"/>
-<col min="2" max="2" width="30" customWidth="1"/>
-<col min="3" max="3" width="20" customWidth="1"/>
-<col min="4" max="4" width="16" customWidth="1"/>
-<col min="5" max="5" width="30" customWidth="1"/>
-<col min="6" max="6" width="16" customWidth="1"/>
+<col min="2" max="2" width="13" customWidth="1"/>
+<col min="3" max="3" width="28" customWidth="1"/>
+<col min="4" max="4" width="20" customWidth="1"/>
+<col min="5" max="5" width="16" customWidth="1"/>
+<col min="6" max="6" width="30" customWidth="1"/>
+<col min="7" max="7" width="16" customWidth="1"/>
 </cols>
 <sheetData>${baris.join('')}</sheetData>
 </worksheet>`;
