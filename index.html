@@ -14,8 +14,9 @@
   <h1>Catatan Pengeluaran</h1>
 
   <section class="totals">
-    <div class="total"><small>Hari ini</small><strong id="totalHari">Rp0</strong></div>
-    <div class="total"><small>Bulan ini</small><strong id="totalBulan">Rp0</strong></div>
+    <div class="total masuk"><small>Pendapatan bulan ini</small><strong id="totalMasuk">Rp0</strong></div>
+    <div class="total keluar"><small>Pengeluaran bulan ini</small><strong id="totalBulan">Rp0</strong><small>Hari ini: <span id="totalHari">Rp0</span></small></div>
+    <div class="total saldo"><small>Sisa bulan ini</small><strong id="totalSaldo">Rp0</strong></div>
   </section>
 
   <section id="ringkasan" class="ringkasan"></section>
@@ -37,13 +38,17 @@
   </details>
 
   <form id="form">
-    <label>Nama pengeluaran
+    <div class="jenis" role="radiogroup" aria-label="Jenis catatan">
+      <label><input type="radio" name="jenis" value="keluar" checked><span>Pengeluaran</span></label>
+      <label><input type="radio" name="jenis" value="masuk"><span>Pendapatan</span></label>
+    </div>
+    <label><span id="labelNama">Nama pengeluaran</span>
       <input id="nama" required placeholder="Contoh: makan siang">
     </label>
     <label>Jumlah (Rp)
       <input id="jumlah" type="text" inputmode="numeric" autocomplete="off" placeholder="Contoh: 25.000" required>
     </label>
-    <label>Kelompok
+    <label id="labelKelompok">Kelompok
       <select id="kelompok">
         <option value="pokok">Pengeluaran pokok</option>
         <option value="darurat">Dana darurat</option>
@@ -56,6 +61,7 @@
         <option>Transportasi</option>
         <option>Belanja</option>
         <option>Tagihan</option>
+        <option>Cicilan</option>
         <option>Lainnya</option>
       </select>
     </label>
@@ -79,4 +85,3 @@
 <script src="app.js"></script>
 </body>
 </html>
-
