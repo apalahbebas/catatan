@@ -1,4 +1,4 @@
-const CACHE = 'pengeluaran-v3';
+const CACHE = 'pengeluaran-v4';
 const ASET = ['./', 'index.html', 'style.css', 'app.js', 'export.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 // Saat pertama dipasang: simpan semua file utama
@@ -30,6 +30,6 @@ self.addEventListener('fetch', e => {
         caches.open(CACHE).then(c => c.put(e.request, salinan));
         return res;
       })
-      .catch(() => caches.match(e.request))
+      .catch(() => caches.match(e.request, { ignoreSearch: true }))
   );
 });
