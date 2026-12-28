@@ -60,6 +60,7 @@ function tampilkan() {
   // Total
   const hari = hariIni();
   const bulan = hari.slice(0, 7); // YYYY-MM
+  $('periode').textContent = new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
   const pengeluaran = hitung(d => d.jenis !== 'masuk' && d.tanggal.startsWith(bulan));
   const pendapatan = hitung(d => d.jenis === 'masuk' && d.tanggal.startsWith(bulan));
   $('totalHari').textContent = rupiah(hitung(d => d.jenis !== 'masuk' && d.tanggal === hari));
