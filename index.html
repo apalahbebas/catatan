@@ -5,20 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Catatan Pengeluaran</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0f6b5c">
+<meta name="theme-color" content="#f3eee2">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <main>
   <h1>Catatan Pengeluaran</h1>
+  <p class="periode" id="periode"></p>
 
   <section class="totals">
-    <div class="total masuk"><small>Pendapatan bulan ini</small><strong id="totalMasuk">Rp0</strong></div>
-    <div class="total keluar"><small>Pengeluaran bulan ini</small><strong id="totalBulan">Rp0</strong><small>Hari ini: <span id="totalHari">Rp0</span></small></div>
-    <div class="total saldo"><small>Sisa bulan ini</small><strong id="totalSaldo">Rp0</strong></div>
+    <div class="total masuk"><span>Pendapatan</span><strong id="totalMasuk">Rp0</strong></div>
+    <div class="total keluar"><span>Pengeluaran</span><strong id="totalBulan">Rp0</strong></div>
+    <p class="hari">Keluar hari ini <span id="totalHari">Rp0</span></p>
+    <div class="total saldo"><span>Sisa</span><strong id="totalSaldo">Rp0</strong></div>
   </section>
 
+  <h2>Anggaran bulan ini</h2>
   <section id="ringkasan" class="ringkasan"></section>
 
   <details class="atur" id="atur">
@@ -86,6 +89,6 @@
 </main>
 
 <script src="export.js?v=5"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>
