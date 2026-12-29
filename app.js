@@ -91,7 +91,8 @@ function tampilkan() {
       const nama = document.createElement('span');
       nama.textContent = item.nama;
       const ket = document.createElement('small');
-      ket.textContent = (item.jenis === 'masuk' ? 'Pendapatan' : namaKelompok(item.kelompok)) + ' • ' + item.kategori + ' • ' + item.tanggal;
+      const grup = item.jenis === 'masuk' ? 'Pendapatan' : namaKelompok(item.kelompok);
+      ket.textContent = [grup, item.kategori !== grup ? item.kategori : '', item.tanggal].filter(Boolean).join(' • ');
       info.append(nama, ket);
       if (item.catatan) {
         const cat = document.createElement('small');
@@ -135,9 +136,9 @@ $('form').addEventListener('submit', e => {
     id: Date.now(),
     nama: $('nama').value.trim(),
     jumlah,
-    kategori: $('kategori').value,
+    kategori: jenis === 'masuk' ? $('kategori').value : namaKelompok($('kategori').value),
     jenis,
-    kelompok: jenis === 'masuk' ? '' : $('kelompok').value,
+    kelompok: jenis === 'masuk' ? '' : $('kategori').value,
     catatan: jenis === 'masuk' ? '' : $('catatan').value.trim(),
     tanggal: $('tanggal').value
   });
@@ -214,25 +215,24 @@ $('formBatas').addEventListener('submit', e => {
   tampilkan();
 });
 
-// Pilihan kategori untuk tiap jenis catatan
-const KATEGORI = {
-  keluar: ['Makan', 'Transportasi', 'Belanja', 'Tagihan', 'Cicilan', 'Lainnya'],
-  masuk: ['Gaji', 'Bonus', 'Usaha', 'Lainnya']
-};
+// Pilihan kategori pendapatan. Untuk pengeluaran, pilihannya adalah kelompok anggaran
+const KATEGORI_MASUK = ['Gaji', 'Bonus', 'Usaha', 'Lainnya'];
 
 const jenisDipilih = () => document.querySelector('input[name="jenis"]:checked').value;
 
 // Sesuaikan isi form dengan jenis yang dipilih (pengeluaran atau pendapatan)
 function aturForm() {
   const masuk = jenisDipilih() === 'masuk';
-  $('labelKelompok').hidden = masuk;
   $('labelCatatan').hidden = masuk;
   if (masuk) $('catatan').value = '';
   $('labelNama').textContent = masuk ? 'Sumber pendapatan' : 'Nama pengeluaran';
   $('nama').placeholder = masuk ? 'Contoh: gaji bulan ini' : 'Contoh: makan siang';
-  const kategori = $('kategori');
-  kategori.textContent = '';
-  KATEGORI[masuk ? 'masuk' : 'keluar'].forEach(k => kategori.append(new Option(k, k)));
+  $('tombolSimpan').textContent = masuk ? 'Simpan pendapatan' : 'Simpan pengeluaran';
+
+  const pilihan = $('kategori');
+  pilihan.textContent = '';
+  if (masuk) KATEGORI_MASUK.forEach(k => pilihan.append(new Option(k, k)));
+  else KELOMPOK.forEach(k => pilihan.append(new Option(k.nama, k.id)));
 }
 
 document.querySelectorAll('input[name="jenis"]').forEach(r => r.addEventListener('change', aturForm));
@@ -243,7 +243,10 @@ $('unduh').addEventListener('click', () => {
     alert('Belum ada data untuk diunduh.');
     return;
   }
-  unduhExcel(data.map(d => ({ ...d, kelompok: d.kelompok ? namaKelompok(d.kelompok) : '' })), 'pengeluaran-' + hariIni() + '.xlsx');
+  unduhExcel(data.map(d => {
+    const kel = d.kelompok ? namaKelompok(d.kelompok) : '';
+    return { ...d, kelompok: kel, kategori: d.kategori === kel ? '' : d.kategori };
+  }), 'pengeluaran-' + hariIni() + '.xlsx');
 });
 
 // Mulai
