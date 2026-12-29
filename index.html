@@ -54,23 +54,8 @@
     <label>Jumlah (Rp)
       <input id="jumlah" type="text" inputmode="numeric" autocomplete="off" placeholder="Contoh: 25.000" required>
     </label>
-    <label id="labelKelompok">Kelompok
-      <select id="kelompok">
-        <option value="pokok">Pengeluaran pokok</option>
-        <option value="cicilan">Cicilan</option>
-        <option value="darurat">Dana darurat</option>
-        <option value="tabungan">Tabungan</option>
-      </select>
-    </label>
     <label>Kategori
-      <select id="kategori">
-        <option>Makan</option>
-        <option>Transportasi</option>
-        <option>Belanja</option>
-        <option>Tagihan</option>
-        <option>Cicilan</option>
-        <option>Lainnya</option>
-      </select>
+      <select id="kategori"></select>
     </label>
     <label>Tanggal
       <input id="tanggal" type="date" required>
@@ -78,7 +63,7 @@
     <label id="labelCatatan">Catatan (opsional)
       <input id="catatan" placeholder="Contoh: bayar listrik bulan ini">
     </label>
-    <button class="simpan" type="submit">Simpan pengeluaran</button>
+    <button class="simpan" id="tombolSimpan" type="submit">Simpan pengeluaran</button>
   </form>
 
   <div class="bar-daftar">
@@ -89,6 +74,6 @@
 </main>
 
 <script src="export.js?v=5"></script>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
