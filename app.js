@@ -13,7 +13,8 @@ const KELOMPOK = [
   { id: 'pokok', nama: 'Pengeluaran pokok', jenis: 'batas' },
   { id: 'cicilan', nama: 'Cicilan', jenis: 'target', lunas: 'Cicilan bulan ini sudah terbayar' },
   { id: 'darurat', nama: 'Dana darurat', jenis: 'target' },
-  { id: 'tabungan', nama: 'Tabungan', jenis: 'target' }
+  { id: 'tabungan', nama: 'Tabungan', jenis: 'target' },
+  { id: 'lainnya', nama: 'Lainnya', jenis: 'batas' }
 ];
 
 /** @type {Object<string, number>} */
